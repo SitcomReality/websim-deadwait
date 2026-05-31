@@ -1,0 +1,301 @@
+/* Travel compass styles */
+:root {
+  /* Inherit core variables from main.css */
+  --compass-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --bevel-size: 3px;
+  --header-height: 48px;
+  --dot-size: 2px;
+  --dot-gap: 4px;
+}
+
+.travel-compass {
+  background: var(--color-panel);
+  border-top: var(--border-panel);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width: var(--hud-width);
+  z-index: 1000;
+}
+
+.compass-header {
+  width: 100%;
+  height: var(--header-height);
+  margin-bottom: var(--spacing-medium);
+  position: relative;
+  background: var(--color-bg);
+  border: 1px solid var(--color-highlight1);
+  border-radius: 0;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.compass-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient( circle at center, rgba(255, 255, 255, 0.15) calc(var(--dot-size) / 2), transparent calc(var(--dot-size) / 2) );
+  background-size: calc(var(--dot-size) + var(--dot-gap)) calc(var(--dot-size) + var(--dot-gap));
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.compass-header-text {
+  font-family: var(--font-interface);
+  font-size: calc(var(--font-size-interface) * 0.9);
+  color: var(--color-highlight2);
+  text-align: center;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: calc((var(--header-height) - 8px) / 2);
+  text-shadow: 0 0 10px var(--color-highlight2);
+}
+
+.compass-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 200px;
+  padding: var(--spacing-large);
+}
+
+.compass-direction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-large);
+}
+
+.direction-badge {
+  width: calc(var(--spacing-unit) * 6);
+  height: calc(var(--spacing-unit) * 6);
+  border-radius: 50%;
+  background: var(--tertiary);
+  box-shadow: 
+    0 4px 12px var(--tertiary), /* Use tertiary color for glow */
+    0 6px 20px rgba(0, 0, 0, 0.3);
+  transform-style: preserve-3d;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+.direction-badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--highlight2);
+  filter: drop-shadow(0 0 5px var(--highlight2));
+}
+
+.direction-badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  mix-blend-mode: overlay;
+}
+
+.direction-badge::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--tertiary);
+  filter: blur(4px);
+  opacity: 0.7;
+  z-index: -1;
+  animation: borderPulse 3s infinite;
+}
+
+.direction-button {
+  width: calc(var(--spacing-unit) * 6);
+  height: calc(var(--spacing-unit) * 6);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-size: calc(var(--spacing-unit) * 3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  border: none;
+  box-shadow: 
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    inset 0 -2px 2px rgba(255, 255, 255, 0.2),
+    inset 0 2px 2px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.direction-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  box-shadow: 
+    inset 0 2px 4px rgba(255, 255, 255, 0.2),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.direction-button:hover {
+  border-style: solid;
+  transform: scale(1.1) translateY(-2px);
+  box-shadow: 
+    0 6px 16px rgba(0, 0, 0, 0.4),
+    inset 0 -2px 2px rgba(255, 255, 255, 0.3),
+    inset 0 2px 2px rgba(0, 0, 0, 0.2);
+  border-color: transparent;
+}
+
+.direction-button:active {
+  transform: scale(0.95);
+}
+
+/* Center button styling */
+.center-direction .direction-badge,
+.center-direction .direction-button {
+  width: calc(var(--spacing-unit) * 8);
+  height: calc(var(--spacing-unit) * 8);
+}
+
+.center-direction .direction-button {
+  box-shadow: 
+    0 0 20px var(--color-highlight1),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+  animation: centerPulse 2s infinite;
+}
+
+.center-direction .direction-button:hover {
+  background: var(--color-highlight1);
+}
+
+/* Disabled state */
+.direction-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  border-color: var(--border-interactive);
+  box-shadow: none;
+}
+
+.direction-button:disabled:hover {
+  transform: none;
+  border-color: var(--border-interactive);
+  box-shadow: none;
+}
+
+/* Biome badge variations */
+.direction-badge[data-biome="cyberpunkSlums"], .cyberpunkSlums {
+  --highlight2: #FF00FF;
+  --tertiary: #00F0FF;
+}
+
+.direction-badge[data-biome="wetlandInferno"],
+.wetlandInferno {
+  --highlight2: #FF4400;
+  --tertiary: #4477FF;
+}
+
+.direction-badge[data-biome="radioactiveAshlands"], .radioactiveAshlands {
+  --highlight2: #44FF00;
+  --tertiary: #9900FF;
+}
+
+.direction-badge[data-biome="moltenIndustrial"],
+.moltenIndustrial {
+  --highlight2: #FFFF00;
+  --tertiary: #FF0000;
+}
+
+.direction-badge[data-biome="frozenNecropolis"],
+.frozenNecropolis {
+  --highlight2: #7FD3FF;
+  --tertiary: #FFB86C;
+}
+
+.direction-badge[data-biome="syntheticCoral"],
+.syntheticCoral {
+  --highlight2: #FF0066;
+  --tertiary: #00FFAA;
+}
+
+.direction-badge[data-biome="seedVault"], .seedVault {
+  --highlight2: #AA00FF;
+  --tertiary: #00FFCC;
+}
+
+/* Biome counter text */
+.biome-counter {
+  font-family: var(--font-interface);
+  font-size: var(--font-size-interface);
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-small);
+}
+
+.biome-counter.decrement {
+  animation: counterPulse 0.3s ease;
+}
+
+@keyframes counterPulse {
+  0% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+@keyframes centerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes borderPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.98); }
+}
+
+.transition-content {
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.next-player {
+  font-size: 4rem;
+  color: #daa520;
+  text-shadow: 0 0 15px rgba(218, 165, 32, 0.3);
+}
+
+/* Update tooltip display for badges and buttons */
+.direction-badge,
+.direction-button {
+  position: relative;
+}
+
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .travel-compass {
+    transform: scale(0.8);
+    transform-origin: bottom right;
+  }
+
+  .direction-badge {
+    width: calc(var(--spacing-unit) * 4);
+    height: calc(var(--spacing-unit) * 4);
+  }
+
+  .center-direction .direction-badge {
+    width: calc(var(--spacing-unit) * 6);
+    height: calc(var(--spacing-unit) * 6);
+  }
+}

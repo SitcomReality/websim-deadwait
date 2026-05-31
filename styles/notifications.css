@@ -1,0 +1,223 @@
+.notification-container {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.effect-notification {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.notification-message {
+  font-family: var(--font-interface);
+  font-size: 1.5rem;
+  padding: 0.5rem 1.5rem;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 1);
+  transform: translateY(20px);
+  animation: messageSlide 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Radial background fade animation on pseudo-element */
+.notification-message::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(
+      ellipse 80% 80% at center,
+      rgba(0, 0, 0, 1) 40%,
+      rgba(0, 0, 0, 0.2) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.3) 0%,
+      rgba(0, 0, 0, 0.3) 100%
+    );
+  opacity: 0;
+  animation: backgroundFade 2s linear;
+  z-index: -1;
+}
+
+.notification-message::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+
+@keyframes backgroundFade {
+  0%, 100% { opacity: 0; }
+  25% { opacity: 1; }
+  66% { opacity: 1; }
+}
+
+
+
+.notification-message.positive {
+  color: var(--color-highlight2);
+  text-shadow: 0 0 10px var(--color-highlight2);
+}
+
+.notification-message.negative {
+  color: var(--color-highlight1);
+  text-shadow: 0 0 10px var(--color-highlight1);
+}
+
+.notification-value {
+  font-weight: bold;
+  font-size: 1.8rem;
+  margin-right: 0.5rem;
+}
+
+.notification-resource {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+}
+
+/* Glow effects */
+.glow-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  transform-origin: left;
+  animation: glowLine 2s ease-out forwards;
+}
+
+.positive .glow-line {
+  bottom: 0;
+}
+
+.negative .glow-line {
+  top: 0;
+}
+
+.glow-pulse {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, 
+    currentColor 0%, 
+    transparent 70%
+  );
+  opacity: 0;
+  mix-blend-mode: overlay;
+  animation: glowPulse 2s ease-out forwards;
+}
+
+@keyframes messageSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes glowLine {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  20% {
+    opacity: 0.5;
+    transform: scaleX(1);
+  }
+  40% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glowPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  20% {
+    opacity: 0.1;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 0.05;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Generic notifications */
+.notification {
+  background: var(--color-panel);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 1rem 2rem;
+  position: relative;
+  overflow: hidden;
+  animation: notificationFade 0.3s ease-out forwards;
+}
+
+.notification.info {
+  color: var(--color-ambient);
+}
+
+.notification.warning {
+  color: var(--color-highlight1);
+}
+
+.notification.success {
+  color: var(--color-highlight2);
+}
+
+.notification-content {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes notificationFade {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

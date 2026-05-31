@@ -1,0 +1,188 @@
+/* New file for resource-related styling */
+.resource-counter {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  padding: var(--spacing-small);
+  background: var(--color-bg);
+  border-radius: var(--spacing-small);
+  margin-bottom: var(--spacing-small);
+}
+
+.resource-icon {
+  width: var(--spacing-large);
+  height: var(--spacing-large);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.resource-amount {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-interface);
+  font-size: var(--font-size-interface);
+}
+
+.resource-label {
+  color: var(--color-text-secondary);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-interface);
+  text-transform: uppercase;
+}
+
+.resource-value {
+  color: var(--color-text-primary);
+  font-family: var(--font-interface);
+  min-width: 3ch;
+  text-align: right;
+  transition: color 0.3s ease;
+}
+
+.resource-value.change {
+  animation: valueChange 0.5s ease-out;
+}
+
+.resource-value.increase {
+  color: var(--color-highlight2);
+}
+
+.resource-value.decrease {
+  color: var(--color-highlight1);
+}
+
+/* Resource/Material Colors and Textures */
+.wood {
+  background: repeating-linear-gradient(
+    45deg,
+    #8B4513 0px, 
+    #A0522D 2px, 
+    #8B4513 4px
+  );
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.3);
+}
+
+.stone {
+  background: 
+    radial-gradient(circle at 30% 30%,
+      #4CAF50 0%,
+      #45a049 25%,
+      #3d8b40 50%
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0,0,0,0.1) 0px,
+      rgba(0,0,0,0.1) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.3);
+}
+
+.steel {
+  background: repeating-linear-gradient(
+    45deg,
+    #9C27B0 0%,
+    #8e23a0 25%,
+    #7f1c8e 50%,
+    #8e23a0 75%,
+    #9C27B0 100%
+  );
+  box-shadow: 
+    inset 0 0 4px rgba(0, 0, 0, 0.3),
+    inset 0 0 8px rgba(156, 39, 176, 0.4);
+}
+
+.coins {
+  background: radial-gradient(
+    circle at 30% 30%,
+    #FFD700 0%,
+    #DAA520 100%
+  );
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Top HUD Panel */
+.top-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: auto;
+  background: var(--color-panel);
+  border-bottom: var(--border-panel);
+  padding: var(--spacing-medium);
+  z-index: 100;
+  display: flex;
+  gap: var(--spacing-medium);
+}
+
+.resource-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  background: var(--color-bg);
+  padding: var(--spacing-small);
+  border-radius: 4px;
+}
+
+/* Status bars in top HUD */
+.status-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  background: var(--color-bg);
+  padding: var(--spacing-small);
+  border-radius: 4px;
+}
+
+.status-bar {
+  height: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.status-bar-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.status-bar-fill.health {
+  background: var(--color-highlight1);
+}
+
+.status-bar-fill.food {
+  background: var(--color-highlight2);
+}
+
+/* Shared styles for resource icons and module previews */
+.resource-icon,
+.module-preview {
+  width: var(--spacing-large);
+  height: var(--spacing-large);
+  border-radius: 4px;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.3);
+}
+
+.module-preview {
+  width: 75%;
+  height: 75%;
+}
+.inventory-count {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    background-color: #000000BB;
+    padding: 0px 3px;
+    border-radius: 4px;
+    border: 1px solid #747474;
+}
+@keyframes valueChange {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}

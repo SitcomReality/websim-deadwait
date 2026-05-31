@@ -1,0 +1,100 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deadwait</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/title.css">
+  <link rel="stylesheet" href="styles/travel.css">
+  <link rel="stylesheet" href="styles/events.css">
+  <link rel="stylesheet" href="styles/modules.css">
+  <link rel="stylesheet" href="styles/creature.css">
+  <link rel="stylesheet" href="styles/grid.css">
+  <link rel="stylesheet" href="styles/resources.css">
+  <link rel="stylesheet" href="styles/backgrounds.css">
+  <link rel="stylesheet" href="styles/notifications.css">
+</head>
+<body>
+  <div id="game-container">
+    <div class="top-hud">
+      <div class="status-group">
+        <div class="status-label">
+          <span>Creature Health</span>
+          <span class="status-value">100/100</span>
+        </div>
+        <div class="status-bar">
+          <div class="status-bar-fill health" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="status-group">
+        <div class="status-label">
+          <span>Creature Food</span>
+          <span class="status-value">100/100</span>
+        </div>
+        <div class="status-bar">
+          <div class="status-bar-fill food" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="resource-group">
+        <div class="resource-icon coins"></div>
+        <div class="resource-label">Coins</div>
+        <div class="resource-value" data-resource="coins">10</div>
+      </div>
+    </div>
+
+    <div id="caravan-view">
+      <!-- Biome background images -->
+      <img src="https://page-images.websim.ai/Cyberpunk%20slums%20with%20neon-lit%20markets%20under%20magenta%20smog_1024x1024xOOIHWg5zDFSP7RVk9x1b98d29fc6b28.jpg" 
+           alt="Cyberpunk slums with neon-lit markets under magenta smog" 
+           data-biome="cyberpunkSlums"
+           class="biome-background-image hidden">
+      <img src="https://page-images.websim.ai/Twisted%20mangroves%20with%20glowing%20cracks%20in%20infernal%20wetlands_1024x1024xOOIHWg5zDFSP7RVk9x219d3ef38fbcf.jpg" 
+           alt="Twisted mangroves with glowing cracks in infernal wetlands" 
+           data-biome="wetlandInferno"
+           class="biome-background-image hidden">
+      <img src="https://page-images.websim.ai/Radioactive%20crystal%20formations%20in%20toxic%20green%20mist_1024x1024xOOIHWg5zDFSP7RVk9x337a3612ff8ef.jpg" 
+           alt="Radioactive crystal formations in toxic green mist" 
+           data-biome="radioactiveAshlands"
+           class="biome-background-image hidden">
+      <img src="https://page-images.websim.ai/Molten%20industrial%20wasteland%20with%20smoldering%20machinery_1024x1024xOOIHWg5zDFSP7RVk9x75e69f1e4b2df.jpg" 
+           alt="Molten industrial wasteland with smoldering machinery" 
+           data-biome="moltenIndustrial"
+           class="biome-background-image hidden">
+      <img src="https://page-images.websim.ai/Frozen%20corporate%20towers%20with%20crystalline%20ice%20formations_1024x1024xOOIHWg5zDFSP7RVk9x2dbc53a6def28.jpg" 
+           alt="Frozen corporate towers with crystalline ice formations" 
+           data-biome="frozenNecropolis"
+           class="biome-background-image hidden">
+      <img src="https://page-images.websim.ai/Bioluminescent%20synthetic%20coral%20formations_1024x1024xOOIHWg5zDFSP7RVk9x829f891a3459d.jpg" 
+           alt="Bioluminescent synthetic coral formations" 
+           data-biome="syntheticCoral"
+           class="biome-background-image hidden">
+      <img src="https://page-images.websim.ai/Overgrown%20seed%20vault%20with%20mutated%20plant%20life_1024x1024xOOIHWg5zDFSP7RVk9x3cff94283ac9b.jpg" 
+           alt="Overgrown seed vault with mutated plant life" 
+           data-biome="seedVault"
+           class="biome-background-image hidden">
+
+      <canvas id="grid-canvas"></canvas>
+    </div>
+    
+    <div id="hud">
+      <div class="hud-section build-section">
+        <h3>Construction</h3>
+        <div id="module-buttons"></div>
+      </div>
+
+      <div class="hud-section controls-section">
+        <h3>Controls</h3>
+        <button id="remove-btn" class="control-button">
+          <span class="button-icon">×</span>
+          <span class="button-label">Remove</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

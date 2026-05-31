@@ -1,0 +1,209 @@
+:root {
+  /* Inherit core variables from main.css */
+}
+
+.event-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 15, 23, 0.9);
+  z-index: 1000;
+  padding: var(--spacing-large);
+}
+
+.event-container {
+  background: var(--color-panel);
+  border: var(--border-panel);
+  border-radius: var(--spacing-medium);
+  width: 60%;
+  max-width: 800px;
+  max-height: 80vh;
+  /* overflow-y: auto; */
+  padding: var(--spacing-large);
+  position: relative;
+}
+
+.event-player-banner {
+  position: absolute;
+  top: -54px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 2rem;
+  font-size: 1.5rem;
+  font-family: var(--font-titles);
+  /* background: var(--player-color, var(--color-panel)); */
+  color: var(--color-text-primary);
+  border-radius: var(--spacing-medium) var(--spacing-medium) 0 0;
+  /* box-shadow: 0 -5px 15px 6px rgb(0 0 0 / 30%); */
+  z-index: 1;
+  text-shadow: 1px 1px 2px black;
+  border: 2px solid var(--color-highlight2);
+  background: linear-gradient(0deg, var(--color-panel) 0%, var(--player-color));
+  border-bottom: 0px;
+}
+
+.event-player-streak {
+  position: absolute;
+  top: 0;
+  left: 5%;
+  width: 90%;
+  height: 8px;
+  background: var(--player-color, var(--color-highlight1));
+  opacity: 0.8;
+  box-shadow: 0px 3px 9px 5px rgb(0 0 0 / 30%);
+  display: none;
+}
+
+.event-header {
+  margin-bottom: var(--spacing-large);
+  text-align: center;
+}
+
+.event-title {
+  font-family: var(--font-titles);
+  font-size: var(--font-size-title);
+  color: var(--color-highlight1);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--spacing-medium);
+}
+
+.event-description {
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: var(--spacing-large);
+}
+
+.event-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium);
+}
+
+.event-choice {
+  background: var(--color-bg);
+  border: var(--border-interactive);
+  padding: var(--spacing-large);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.event-choice:hover {
+  border-style: solid;
+  transform: translateX(var(--spacing-small));
+  box-shadow: 0 0 20px rgba(255, 77, 106, 0.2);
+}
+
+.event-choice.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(50%);
+}
+
+.event-choice.disabled:hover {
+  transform: none;
+  box-shadow: none;
+  border-style: dashed;
+}
+
+.pass-choice {
+  margin-top: var(--spacing-large);
+  border-color: var(--color-highlight1);
+  background: rgba(255, 77, 106, 0.1);
+}
+
+.pass-choice:hover {
+  background: rgba(255, 77, 106, 0.2);
+}
+
+.choice-text {
+  font-family: var(--font-interface);
+  font-size: var(--font-size-interface);
+  color: var(--color-text-primary);
+}
+
+.choice-effects {
+  font-family: var(--font-interface);
+  font-size: var(--font-size-interface);
+  color: var(--color-text-secondary);
+}
+
+.choice-effects .positive {
+  color: var(--color-highlight2);
+}
+
+.choice-effects .negative {
+  color: var(--color-highlight1);
+}
+
+/* Biome-specific event styling */
+.event-modal[data-biome="cyberpunkSlums"] {
+  --color-highlight2: #FF00FF;
+  --color-accent: #00F0FF;
+}
+
+.event-modal[data-biome="frozenNecropolis"] {
+  --color-highlight2: #7FD3FF;
+  --color-accent: #FFB86C;
+}
+
+.event-modal[data-biome="seedVault"] {
+  --color-highlight2: #7FFFD4;
+  --color-accent: #FFD700;
+}
+
+/* Add more biome-specific styles as needed */
+
+.effect-notification {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  text-align: center;
+  pointer-events: none;
+}
+
+.effect-message {
+  font-family: var(--font-interface);
+  font-size: 1.2rem;
+  color: var(--color-text-primary);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  margin: 0.3rem 0;
+  opacity: 0;
+  animation: messageFloat 2s ease-out forwards;
+}
+
+@keyframes messageFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+.effect-message.positive {
+  color: var(--color-highlight2);
+}
+
+.effect-message.negative {
+  color: var(--color-highlight1);
+}

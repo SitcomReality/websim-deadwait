@@ -1,0 +1,69 @@
+/* New file for creature-related UI elements */
+.creature-status {
+  position: fixed;
+  bottom: var(--spacing-large);
+  left: var(--spacing-large);
+  background: var(--color-bg);
+  border: var(--border-panel);
+  border-radius: var(--spacing-medium);
+  padding: var(--spacing-medium);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium);
+  z-index: 100;
+}
+
+.status-bar {
+  width: 200px;
+  height: var(--spacing-medium);
+  background: var(--color-panel);
+  border-radius: var(--spacing-small);
+  overflow: hidden;
+  position: relative;
+}
+
+.status-bar-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.status-bar-fill.health {
+  background: var(--color-highlight1);
+}
+
+.status-bar-fill.food {
+  background: var(--color-highlight2);
+}
+
+.status-label {
+  font-family: var(--font-interface);
+  font-size: var(--font-size-interface);
+  color: var(--color-text-secondary);
+  display: flex;
+  justify-content: space-between;
+}
+
+.status-value {
+  color: var(--color-text-primary);
+}
+
+/* Warning animations */
+@keyframes warning-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.status-bar.warning .status-bar-fill {
+  animation: warning-pulse 1s ease-in-out infinite;
+}
+
+.status-label.warning {
+  color: var(--color-highlight1);
+  animation: warning-shake 0.5s ease-in-out infinite;
+}
+
+@keyframes warning-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
