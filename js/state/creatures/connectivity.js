@@ -226,7 +226,13 @@ export function getEmptyCellsFromBody(bodySet, width, height) {
   return getEmptyCells(bodySet, width, height);
 }
 
+// Export getEmptyCells directly
 export { getEmptyCellsFromBody as getEmptyCells };
+
+// Also provide named export for compatibility
+export function getEmptyCells(bodySet, width, height) {
+  return getEmptyCellsFromBody(bodySet, width, height);
+}
 
 function isValidCell(x, y, width, height) {
   return x >= 0 && x < width && y >= 0 && y < height;
