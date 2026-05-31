@@ -14,12 +14,8 @@ export class TravelSystem {
   }
 
   createCompass() {
-    // We repurpose createCompass to initialize our Map & Travel HUD
-    const oldCompass = document.querySelector('.travel-compass');
-    if (oldCompass) oldCompass.remove();
-    
-    const oldMapHud = document.querySelector('.world-map-hud');
-    if (oldMapHud) oldMapHud.remove();
+    const oldHud = document.querySelector('.world-map-hud');
+    if (oldHud) oldHud.remove();
 
     this.uiContainer = document.createElement('div');
     this.uiContainer.className = 'world-map-hud';
@@ -36,17 +32,29 @@ export class TravelSystem {
     }
   }
 
+  generateMailJobs() {
+    const settlementId = this.state.currentLocation;
+    const connections = this.worldMap.getConnectedSettlements(settlementId);
+    
+    // Generate one job per connection
+    return connections.map(conn => ({
+      id: `job-${settlementId}-${conn.settlement.id}`,
+      origin: settlementId,
+      destination: conn.settlement.id,
+      destName: conn.settlement.name,
+      reward: conn.distance * 5 + Math.floor(Math.random() * 10),
+      type: 'Standard Letter'
+    }));
+  }
+
   renderSettlementUI() {
     const settlement = this.worldMap.getSettlement(this.state.currentLocation);
     const connections = this.worldMap.getConnectedSettlements(this.state.currentLocation);
 
-    // Ensure biome is correctly set for background and events
     if (this.state.backgroundSystem && settlement) {
       this.state.backgroundSystem.updateBackground(settlement.biome);
       let biomeState = this.state.getCurrentBiomeState();
-      if (biomeState) {
-        biomeState.currentBiome = settlement.biome;
-      }
+      if (biomeState) biomeState.currentBiome = settlement.biome;
     }
 
     let html = `
@@ -71,13 +79,21 @@ export class TravelSystem {
       `;
     });
 
+    const jobs = this.generateMailJobs();
     html += `
         <div class="mail-board">
-          <div class="mail-board-title">Post Office (Coming Soon)</div>
-          <button class="job-button">
-            <span>No Deliveries Available</span>
-            <span>0 Coins</span>
-          </button>
+          <div class="mail-board-title">Mail Quests</div>
+          ${this.state.currentMail ? `
+            <div class="current-mail-active">
+              <div style="color: var(--color-highlight2); font-size: 0.8rem;">ACTIVE DELIVERY</div>
+              <div>${this.state.currentMail.type} to ${this.state.currentMail.destName}</div>
+            </div>
+          ` : jobs.map(job => `
+            <button class="job-button" data-job='${JSON.stringify(job)}'>
+              <span>${job.type} to ${job.destName}</span>
+              <span style="color: #daa520">${job.reward} Coins</span>
+            </button>
+          `).join('')}
         </div>
       </div>
     `;
@@ -88,6 +104,17 @@ export class TravelSystem {
         const destId = e.currentTarget.dataset.dest;
         const distance = parseInt(e.currentTarget.dataset.dist);
         this.startJourney(destId, distance);
+      });
+    });
+
+    this.uiContainer.querySelectorAll('.job-button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const job = JSON.parse(e.currentTarget.dataset.job);
+        this.state.currentMail = job;
+        if (this.state.notificationSystem) {
+          this.state.notificationSystem.show(`Accepted delivery for ${job.destName}`, 'success');
+        }
+        this.renderSettlementUI();
       });
     });
   }
@@ -183,84 +210,32 @@ export class TravelSystem {
     this.state.journeyDistance = 0;
     
     const settlement = this.worldMap.getSettlement(this.state.currentLocation);
+    const currentPlayer = this.state.getCurrentPlayer();
+
     if (this.state.notificationSystem) {
       this.state.notificationSystem.show(`Arrived at ${settlement.name}`, 'success', 4000);
     }
+
+    // Check for mail completion
+    if (this.state.currentMail && this.state.currentMail.destination === this.state.currentLocation) {
+      const reward = this.state.currentMail.reward;
+      this.state.resourceManager.modifyResource(currentPlayer.id, 'coins', reward);
+      this.state.resourceManager.modifyResource(currentPlayer.id, 'reputation', 5);
+      
+      if (this.state.notificationSystem) {
+        this.state.notificationSystem.show(`Delivered mail! Earned ${reward} coins.`, 'success', 5000);
+      }
+      this.state.currentMail = null;
+    }
+
     this.renderUI();
 
-    // Get current biome state
-    const currentPlayer = this.state.getCurrentPlayer();
     if (!currentPlayer) return;
 
     let biomeState = this.state.getCurrentBiomeState();
     if (!biomeState) {
       this.state.initializePlayerBiomeState(currentPlayer.id);
-      biomeState = this.state.getCurrentBiomeState();
     }
-
-    const currentBiomeId = biomeState.currentBiome;
-    const currentBiome = this.biomes.getBiome(currentBiomeId);
-
-    const compass = document.createElement('div');
-    compass.className = 'travel-compass';
-    
-    compass.innerHTML = `
-      <div class="compass-header">
-        <div class="compass-header-text">Current Biome: ${currentBiome.name}</div>
-      </div>
-      <div class="compass-content">
-        <div class="compass-direction left-direction">
-          <div class="direction-badge"></div>
-          <button class="direction-button" data-direction="left">←</button>
-        </div>
-        <div class="compass-direction center-direction">
-          <div class="direction-badge"></div>
-          <button class="direction-button" data-direction="center">↑</button>
-          <div class="biome-counter"></div>
-        </div>
-        <div class="compass-direction right-direction">
-          <div class="direction-badge"></div>
-          <button class="direction-button" data-direction="right">→</button>
-        </div>
-      </div>
-    `;
-
-    // Store default header text when compass is first created
-    this.defaultHeaderText = `Current Biome: ${currentBiome.name}`;
-
-    compass.querySelectorAll('.direction-button').forEach(button => {
-      button.addEventListener('click', (e) => {
-        const direction = e.target.dataset.direction;
-        this.handleTravel(direction);
-      });
-
-      button.addEventListener('mouseover', (e) => {
-        const direction = e.target.dataset.direction;
-        const biomeId = e.target.dataset.biome;
-        const biomeName = this.biomes.getBiome(biomeId).name;
-        
-        const headerText = this.compass.querySelector('.compass-header-text');
-        if (direction === 'left') {
-          headerText.textContent = `Left: ${biomeName}`;
-        } else if (direction === 'right') {
-          headerText.textContent = `Right: ${biomeName}`;
-        } else if (direction === 'center') {
-          headerText.textContent = `Continue: ${biomeName}`;
-        }
-      });
-
-      button.addEventListener('mouseout', () => {
-        const headerText = this.compass.querySelector('.compass-header-text');
-        headerText.textContent = this.defaultHeaderText;
-      });
-    });
-
-    const hudContainer = document.getElementById('hud');
-    hudContainer.appendChild(compass);
-    this.compass = compass;
-    
-    // Set up initial biome state
-    this.updateUIForCurrentBiome();
   }
 
   async showBiomeEvent() {

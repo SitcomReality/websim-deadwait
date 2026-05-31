@@ -21,6 +21,8 @@ export class GameState {
     this.destination = null;
     this.journeyProgress = 0;
     this.journeyDistance = 0;
+    this.currentMail = null;
+    this.reputation = 0;
     
     // Player base storage
     this.creatureBody = new Set();

@@ -12,7 +12,8 @@ export class ResourceManager {
       // Construction materials
       wood: this.state.settings.getSetting('resources', 'startingWood') || 10,
       stone: this.state.settings.getSetting('resources', 'startingStone') || 0,
-      steel: this.state.settings.getSetting('resources', 'startingSteel') || 0
+      steel: this.state.settings.getSetting('resources', 'startingSteel') || 0,
+      reputation: 0
     };
     
     this.defaultInventory = {
