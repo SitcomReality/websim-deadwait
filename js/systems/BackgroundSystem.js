@@ -11,6 +11,7 @@ export class BackgroundSystem {
     this.scrollOffset = 0;
     this.hazards = [];
     this.resources = [];
+    this.particles = [];
     this.setupCanvas();
   }
 
@@ -45,6 +46,7 @@ export class BackgroundSystem {
   generateEnvironment(biomeId) {
     this.hazards = [];
     this.resources = [];
+    this.particles = [];
     const biome = this.biomes.getBiome(biomeId);
     
     // Generate hazards (environmental dangers)
@@ -65,6 +67,19 @@ export class BackgroundSystem {
         y: Math.random() * this.canvas.height * 0.6 + this.canvas.height * 0.2,
         type: ['wood', 'steel', 'coins'][Math.floor(Math.random() * 3)],
         size: 15
+      });
+    }
+
+    // Initialize particles based on biome type
+    const particleCount = 100;
+    for (let i = 0; i < particleCount; i++) {
+      this.particles.push({
+        x: Math.random() * this.canvas.width,
+        y: Math.random() * this.canvas.height,
+        vx: Math.random() * 2 - 1,
+        vy: Math.random() * 2 + 1,
+        size: Math.random() * 2 + 1,
+        opacity: Math.random() * 0.5 + 0.1
       });
     }
   }
@@ -118,6 +133,7 @@ export class BackgroundSystem {
     
     // Draw atmospheric effects
     this.drawAtmosphere(width, height, biome);
+    this.drawWeather(width, height, biome);
   }
 
   drawHorizon(width, height, biome) {
@@ -237,5 +253,33 @@ export class BackgroundSystem {
     }
     
     this.ctx.globalAlpha = 1;
+  }
+
+  drawWeather(width, height, biome) {
+    this.ctx.save();
+    this.ctx.fillStyle = biome.id === 'frozenNecropolis' ? '#fff' : biome.palette.highlight2;
+    
+    this.particles.forEach(p => {
+      // Update
+      p.y += p.vy;
+      p.x += p.vx + (this.state.destination ? -1 : 0); // Drifts against travel
+      
+      if (p.y > height) p.y = -10;
+      if (p.x > width) p.x = 0;
+      if (p.x < 0) p.x = width;
+
+      // Render
+      this.ctx.globalAlpha = p.opacity;
+      this.ctx.beginPath();
+      if (biome.id === 'frozenNecropolis') {
+        this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      } else if (biome.id === 'wetlandInferno') {
+        this.ctx.rect(p.x, p.y, 1, p.size * 4); // Rain
+      } else {
+        this.ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2); // Dust
+      }
+      this.ctx.fill();
+    });
+    this.ctx.restore();
   }
 }

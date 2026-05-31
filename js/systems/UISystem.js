@@ -139,6 +139,7 @@ export class UISystem {
 
     document.querySelectorAll('.module-button').forEach(button => {
       button.addEventListener('click', () => {
+        if (window.game.audioSystem) window.game.audioSystem.playClick();
         const type = button.dataset.type;
         
         // Handle remove button

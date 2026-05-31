@@ -61,18 +61,31 @@ body {
   height: 100vh;
   padding-top: var(--spacing-large);
   margin-top: 60px; /* Height of top HUD */
+  position: relative;
+}
+
+#game-container::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 150px rgba(0,0,0,0.8);
+    z-index: 1000;
 }
 
 #caravan-view {
   flex: 1;
   position: relative;
   overflow: hidden;
-  border: var(--spacing-unit) solid var(--color-panel);
+  border: var(--spacing-unit) solid #1a1a24;
   border-radius: var(--spacing-medium);
   margin: var(--spacing-medium);
-  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 
+    inset 0 0 50px rgba(0, 0, 0, 0.8),
+    0 0 30px rgba(0,0,0,0.5);
   transition: border-color 0.3s ease;
   height: calc(100% - var(--spacing-large) * 4);
+  background: #050508;
 }
 
 #hud {

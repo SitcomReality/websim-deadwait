@@ -188,6 +188,8 @@ export class TravelSystem {
     // 30% chance for a biome event each step of travel
     if (Math.random() < 0.3) {
       await this.showBiomeEvent();
+    } else {
+        if (window.game.audioSystem) window.game.audioSystem.playClick();
     }
 
     if (window.game.uiSystem) {
@@ -215,6 +217,7 @@ export class TravelSystem {
     if (this.state.notificationSystem) {
       this.state.notificationSystem.show(`Arrived at ${settlement.name}`, 'success', 4000);
     }
+    if (window.game.audioSystem) window.game.audioSystem.playSuccess();
 
     // Check for mail completion
     if (this.state.currentMail && this.state.currentMail.destination === this.state.currentLocation) {

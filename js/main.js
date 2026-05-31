@@ -10,6 +10,7 @@ import { CreatureRenderer } from './systems/CreatureRenderer.js';
 import { GridSystem } from './systems/GridSystem.js';
 import { LightingSystem } from './systems/LightingSystem.js';
 import { BackgroundSystem } from './systems/BackgroundSystem.js';
+import { AudioSystem } from './systems/AudioSystem.js';
 import { GameState } from './state/GameState.js';
 import { GameSettings } from './state/GameSettings.js';
 import { CreatureBody } from './state/CreatureBody.js';
@@ -35,6 +36,7 @@ class Game {
     this.notificationSystem = new NotificationSystem();
     this.biomeEventEffects = new BiomeEventEffects(this.state);
     this.creatureRenderer = new CreatureRenderer(this.state);
+    this.audioSystem = new AudioSystem();
     
     // Store reference to notification system in gameState
     this.state.notificationSystem = this.notificationSystem;
@@ -70,6 +72,13 @@ class Game {
   }
 
   setupEventListeners() {
+    document.addEventListener('mousedown', () => {
+        if (!this.audioSystem.initialized) {
+            this.audioSystem.init();
+            this.audioSystem.startAmbientDrone();
+        }
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         this.state.selectedModule = null;
