@@ -11,7 +11,7 @@ import { BiomeEventEffects } from './systems/BiomeEventEffects.js';
 import { NotificationSystem } from './systems/NotificationSystem.js';
 import { GameState } from './state/GameState.js';
 import { GameSettings } from './state/GameSettings.js';
-import { CreatureSpecies } from './state/CreatureSpecies.js';
+import { CreatureBody } from './state/CreatureBody.js';
 import { Biomes } from './state/Biomes.js';
 import { BiomeEvents } from './state/BiomeEvents.js';
 
@@ -19,10 +19,10 @@ class Game {
   constructor() {
     this.settings = new GameSettings();
     this.state = new GameState(this.settings);
-    this.creatureSpecies = new CreatureSpecies();
+    this.creatureBody = new CreatureBody();
     this.biomes = new Biomes();
     this.biomeEvents = new BiomeEvents();
-    this.setupSystem = new GameSetupSystem(this.creatureSpecies);
+    this.setupSystem = new GameSetupSystem(this.creatureBody);
     this.buildSystem = new BuildSystem(this.state);
     this.gridSystem = new GridSystem(this.state);
     this.resourceSystem = new ResourceSystem(this.state);
@@ -42,7 +42,7 @@ class Game {
       this.gridSystem,
       this.lightingSystem,
       this.travelSystem,
-      this.creatureSpecies,
+      this.creatureBody,
       this.uiSystem,
       this.resourceSystem,
       this.backgroundSystem,

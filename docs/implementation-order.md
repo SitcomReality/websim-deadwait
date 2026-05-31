@@ -42,6 +42,12 @@ Focus on Phase 6 to add soul:
 - Write narrative content
 - Final polish and balance
 
+## Week 13: Tech Debt & Proc Gen
+Focus on cleanup and dynamic systems:
+- Refactor vestigial multiplayer code
+- Implement curated procedural generation for events
+- Add dynamic mail generation based on settlement needs
+
 ## Priority Features
 
 ### Must Have (for MVP)

@@ -25,7 +25,6 @@ export class GameState {
     // Player base storage
     this.creatureBody = new Set();
     this.externalCells = new Set();
-    this.creatureSpecies = null;
     this.biomeState = null;
     
     // Initialize system references as null
@@ -38,13 +37,14 @@ export class GameState {
     this.buildSystem = null;
     this.biomeEventEffects = null;
     this.notificationSystem = null;
+    this.creatureBodySystem = null;
   }
 
-  setGameSystems(gridSystem, lightingSystem, worldMapSystem, creatureSpecies, uiSystem, resourceSystem, backgroundSystem, buildSystem, biomeEventEffects) {
+  setGameSystems(gridSystem, lightingSystem, worldMapSystem, creatureBody, uiSystem, resourceSystem, backgroundSystem, buildSystem, biomeEventEffects) {
     this.gridSystem = gridSystem;
     this.lightingSystem = lightingSystem;
     this.worldMapSystem = worldMapSystem;
-    this.creatureSpecies = creatureSpecies;
+    this.creatureBodySystem = creatureBody;
     this.uiSystem = uiSystem;
     this.resourceSystem = resourceSystem;
     this.backgroundSystem = backgroundSystem;

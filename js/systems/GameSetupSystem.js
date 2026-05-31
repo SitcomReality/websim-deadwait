@@ -1,16 +1,15 @@
 export class GameSetupSystem {
-  constructor(creatureSpecies) {
+  constructor(creatureBody) {
     this.titleScreen = null;
     this.setupScreen = null;
-    this.creatureSpecies = creatureSpecies;
+    this.creatureBody = creatureBody;
     
     // Single player game - always use snail
     this.gameConfig = {
       player: {
         name: "Mail Courier",
         color: "#daa520",
-        id: 1,
-        species: 'snail' // Fixed to snail for initial implementation
+        id: 1
       },
       map: {
         seed: Math.floor(Math.random() * 1000000),
@@ -122,13 +121,11 @@ export class GameSetupSystem {
     game.state.mapConfig = this.gameConfig.map;
 
     // Generate and store body configuration for the player
-    const { bodyCells, externalCells } = game.creatureSpecies.generateBodyConfiguration(
-      this.gameConfig.player.species,
+    const { bodyCells, externalCells } = this.creatureBody.generateBodyConfiguration(
       game.state.gridWidth,
       game.state.gridHeight
     );
 
-    game.state.creatureSpecies = this.gameConfig.player.species;
     game.state.creatureBody = new Set(bodyCells);
     game.state.externalCells = new Set(externalCells);
     

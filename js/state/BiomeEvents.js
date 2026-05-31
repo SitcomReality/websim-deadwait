@@ -1,18 +1,103 @@
-import { biomeEventDefinitions } from './BiomeEventDefinitions.js';
-
 export class BiomeEvents {
   constructor() {
-    this.events = biomeEventDefinitions;
+    // Procedural generation parts
+    this.eventTypes = ['hazard', 'discovery', 'traveler'];
+    this.adjectives = {
+      cyberpunkSlums: ['neon-lit', 'glitchy', 'smog-choked'],
+      wetlandInferno: ['boiling', 'sulfurous', 'ember-lit'],
+      radioactiveAshlands: ['glowing', 'toxic', 'mutated'],
+      moltenIndustrial: ['scorching', 'slag-covered', 'metallic'],
+      frozenNecropolis: ['icy', 'crystalline', 'frozen'],
+      syntheticCoral: ['bioluminescent', 'razor-sharp', 'calcified'],
+      seedVault: ['overgrown', 'ancient', 'verdant']
+    };
+    this.nouns = {
+      hazard: ['storm', 'sinkhole', 'ambush'],
+      discovery: ['cache', 'ruin', 'signal'],
+      traveler: ['merchant', 'refugee', 'scavenger']
+    };
   }
 
   getEvent(id) {
-    return this.events[id];
+    // Stub for existing calls if needed, though mostly we use random generation now
+    return this.generateEvent('frozenNecropolis');
   }
 
   getValidEventsForBiome(biomeId) {
-    return Object.values(this.events).filter(event =>
-      event.validBiomes.includes(biomeId)
-    );
+    // Generate 3 random curated events for the current biome
+    return [
+      this.generateEvent(biomeId),
+      this.generateEvent(biomeId),
+      this.generateEvent(biomeId)
+    ];
+  }
+
+  generateEvent(biomeId) {
+    const type = this.eventTypes[Math.floor(Math.random() * this.eventTypes.length)];
+    const adjList = this.adjectives[biomeId] || ['mysterious'];
+    const adj = adjList[Math.floor(Math.random() * adjList.length)];
+    const noun = this.nouns[type][Math.floor(Math.random() * this.nouns[type].length)];
+    
+    const event = {
+      id: `${biomeId}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      title: `A ${adj} ${noun}`,
+      description: `You encounter a ${adj} ${noun} on your path.`,
+      choices: []
+    };
+
+    if (type === 'hazard') {
+      event.description = `A dangerous ${adj} ${noun} blocks your path!`;
+      event.choices.push({
+        text: "Push through (Uses Food/Health)",
+        effects: {
+          type: "negative",
+          description: "-10 Food, -5 Health",
+          creatureFood: -10,
+          creatureHealth: -5
+        }
+      });
+      event.choices.push({
+        text: "Careful detour (Uses Time)",
+        effects: {
+          type: "neutral",
+          description: "Safe but slower",
+          creatureFood: -5
+        }
+      });
+    } else if (type === 'discovery') {
+      event.description = `You notice a ${adj} ${noun} just off the main route.`;
+      event.choices.push({
+        text: "Scavenge (Gain Materials)",
+        effects: {
+          type: "positive",
+          description: "Found resources",
+          wood: "random|5|15",
+          steel: "random|0|5"
+        }
+      });
+    } else if (type === 'traveler') {
+      event.description = `A ${adj} ${noun} hails your caravan.`;
+      event.choices.push({
+        text: "Trade (Lose Coins, Gain Resources)",
+        effects: {
+          type: "positive",
+          description: "-5 Coins, +10 Food",
+          coins: -5,
+          creatureFood: 10
+        }
+      });
+    }
+
+    // Always add a safe pass choice
+    event.choices.push({
+      text: "Ignore and continue",
+      effects: {
+        type: "neutral",
+        description: "Nothing happens"
+      }
+    });
+
+    return event;
   }
 
   createEventModal(event, biome) {
