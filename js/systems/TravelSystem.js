@@ -263,8 +263,6 @@ export class TravelSystem {
     this.updateUIForCurrentBiome();
   }
 
-  }
-
   async showBiomeEvent() {
     const biomeState = this.state.getCurrentBiomeState();
     if (!biomeState) return;
