@@ -9,6 +9,7 @@ import { GameSetupSystem } from './systems/GameSetupSystem.js';
 import { BackgroundSystem } from './systems/BackgroundSystem.js';
 import { BiomeEventEffects } from './systems/BiomeEventEffects.js';
 import { NotificationSystem } from './systems/NotificationSystem.js';
+import { CreatureRenderer } from './systems/CreatureRenderer.js';
 import { GameState } from './state/GameState.js';
 import { GameSettings } from './state/GameSettings.js';
 import { CreatureBody } from './state/CreatureBody.js';
@@ -33,6 +34,7 @@ class Game {
     this.backgroundSystem = new BackgroundSystem(this.state);
     this.notificationSystem = new NotificationSystem();
     this.biomeEventEffects = new BiomeEventEffects(this.state);
+    this.creatureRenderer = new CreatureRenderer(this.state);
     
     // Store reference to notification system in gameState
     this.state.notificationSystem = this.notificationSystem;
@@ -59,7 +61,8 @@ class Game {
     this.uiSystem.initializeUI();
     this.resourceSystem.initializeResources();
     this.travelSystem.createCompass();
-    this.backgroundSystem.initialize(); 
+    this.backgroundSystem.initialize();
+    this.creatureRenderer.initialize();
     this.setupEventListeners();
   }
 

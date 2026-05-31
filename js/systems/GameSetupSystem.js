@@ -147,6 +147,11 @@ export class GameSetupSystem {
       game.state.backgroundSystem.startAnimationLoop();
     }
     
+    // Start creature animation
+    if (game.creatureRenderer) {
+      game.creatureRenderer.startAnimation();
+    }
+    
     // Initialize the travel compass
     if (game.travelSystem) {
       game.travelSystem.createCompass();
