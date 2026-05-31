@@ -205,46 +205,22 @@ export class TravelSystem {
   async endTurn() {
     const game = window.game;
     const turnIndicator = document.querySelector('.travel-compass');
-    const overlay = this.createTransitionOverlay();
     
-    // Hide compass during transition
+    // Hide compass during event
     turnIndicator.style.display = 'none';
     
-    // Save current player's state
-    game.state.saveCurrentBase();
-    
-    // Get next player
-    const nextPlayerIndex = (game.state.currentPlayerIndex + 1) % game.state.players.length;
-    const nextPlayer = game.state.players[nextPlayerIndex];
-    
-    // Update game state
-    game.state.currentPlayerIndex = nextPlayerIndex;
-    
-    // Clear current grid and graphics
-    game.state.gridSystem.resetGrid();
-    game.state.uiSystem.clearModuleGraphics();
-    
-    // Load next player's state
-    game.state.loadPlayerBase(nextPlayer.id);
-    
-    // Update UI for new player's biome state
+    // Update UI for current biome state
     this.updateUIForCurrentBiome();
     
     // Update grid display and lighting
     game.state.gridSystem.updateGridDisplay();
     game.state.lightingSystem.calculateLighting();
 
-    // Show event for new turn
+    // Show event for this journey
     await this.showBiomeEvent();
-
-    // Fade out overlay
-    overlay.style.opacity = '0';
     
     // Show compass again
     turnIndicator.style.display = 'flex';
-    
-    // Remove overlay after fade
-    setTimeout(() => overlay.remove(), 500);
     
     // Update UI at the end
     if (game.uiSystem) {
@@ -288,15 +264,5 @@ export class TravelSystem {
     });
   }
 
-  createTransitionOverlay() {
-    const overlay = document.createElement('div');
-    overlay.className = 'turn-transition-overlay';
-    overlay.innerHTML = `
-      <div class="transition-content">
-        <div class="next-player"></div>
-      </div>
-    `;
-    document.getElementById('caravan-view').appendChild(overlay);
-    return overlay;
-  }
+
 }
