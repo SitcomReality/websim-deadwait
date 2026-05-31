@@ -8,18 +8,164 @@
   --dot-gap: 4px;
 }
 
-.travel-compass {
-  background: var(--color-panel);
-  border-top: var(--border-panel);
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
+.world-map-hud {
   position: fixed;
   bottom: 0;
   right: 0;
   width: var(--hud-width);
+  background: var(--color-panel);
+  border-top: var(--border-panel);
+  border-left: var(--border-panel);
   z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.settlement-header {
+  padding: var(--spacing-medium);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-ambient);
+  text-align: center;
+  font-family: var(--font-titles);
+  color: var(--color-highlight2);
+  font-size: 1.2rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.settlement-desc {
+  font-family: var(--font-body);
+  font-size: calc(var(--font-size-interface) * 0.9);
+  color: var(--color-text-secondary);
+  padding: 0 var(--spacing-medium);
+  text-align: center;
+  margin-top: var(--spacing-small);
+  font-style: italic;
+}
+
+.travel-options {
+  padding: var(--spacing-medium);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.route-button {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--color-ambient);
+  padding: var(--spacing-medium);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.route-button:hover {
+  background: rgba(44, 232, 212, 0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.route-dest {
+  font-weight: bold;
+  color: var(--color-highlight2);
+}
+
+.route-meta {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.9em;
+  color: var(--color-text-secondary);
+}
+
+.journey-hud {
+  padding: var(--spacing-large);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-large);
+  text-align: center;
+}
+
+.journey-stats {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-interface);
+  color: var(--color-text-primary);
+}
+
+.journey-progress-bar {
+  height: 12px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 6px;
+  border: 1px solid var(--color-ambient);
+  overflow: hidden;
+  position: relative;
+}
+
+.journey-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-highlight1), var(--color-highlight2));
+  width: 0%;
+  transition: width 0.4s ease-out;
+  box-shadow: 0 0 10px var(--color-highlight1);
+}
+
+.advance-journey-btn {
+  padding: var(--spacing-large);
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--color-highlight1);
+  color: var(--color-text-primary);
+  font-family: var(--font-titles);
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.advance-journey-btn:hover {
+  background: rgba(255, 77, 106, 0.2);
+  box-shadow: 0 0 15px rgba(255, 77, 106, 0.4);
+  transform: scale(1.02);
+}
+
+/* Mail Board Stub */
+.mail-board {
+  margin-top: var(--spacing-medium);
+  padding-top: var(--spacing-medium);
+  border-top: 1px dashed var(--color-ambient);
+}
+
+.mail-board-title {
+  font-family: var(--font-titles);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-small);
+  font-size: 1rem;
+}
+
+.job-button {
+  background: rgba(0,0,0,0.2);
+  border: 1px dashed var(--color-text-secondary);
+  padding: var(--spacing-small);
+  width: 100%;
+  text-align: left;
+  color: var(--color-text-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: var(--spacing-small);
+  display: flex;
+  justify-content: space-between;
+}
+
+.job-button:hover {
+  border-color: #DAA520;
+  background: rgba(218, 165, 32, 0.1);
 }
 
 .compass-header {

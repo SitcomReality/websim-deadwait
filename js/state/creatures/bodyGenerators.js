@@ -10,9 +10,9 @@ export function generateSnailBody(gridWidth, gridHeight) {
     const x = Math.floor(center.x + Math.cos(angle) * radius);
     const y = Math.floor(center.y + Math.sin(angle) * radius);
 
-    // Create 2x2 blocks
-    for (let dx = 0; dx < 2; dx++) {
-      for (let dy = 0; dy < 2; dy++) {
+    // Create larger blocks for a solid interior
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
         const nx = x + dx;
         const ny = y + dy;
         if (isValidCell(nx, ny, gridWidth, gridHeight)) {
@@ -21,8 +21,8 @@ export function generateSnailBody(gridWidth, gridHeight) {
       }
     }
 
-    angle += Math.PI / 6;
-    radius *= 1.1;
+    angle += Math.PI / 8;
+    radius *= 1.05;
   }
 
   return cells;

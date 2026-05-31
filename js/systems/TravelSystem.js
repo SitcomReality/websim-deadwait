@@ -1,6 +1,7 @@
 import { Biomes } from '../state/Biomes.js';
 import { BiomeEvents } from '../state/BiomeEvents.js';
 import { BiomeEventEffects } from './BiomeEventEffects.js';
+import { WorldMap } from '../state/WorldMap.js';
 
 export class TravelSystem {
   constructor(gameState) {
@@ -8,14 +9,184 @@ export class TravelSystem {
     this.biomes = new Biomes();
     this.biomeEvents = new BiomeEvents();
     this.biomeEventEffects = new BiomeEventEffects(gameState);
-    this.compass = null;
-    this.defaultHeaderText = '';
+    this.worldMap = new WorldMap();
+    this.uiContainer = null;
   }
 
   createCompass() {
-    // Remove old compass if it exists
+    // We repurpose createCompass to initialize our Map & Travel HUD
     const oldCompass = document.querySelector('.travel-compass');
     if (oldCompass) oldCompass.remove();
+    
+    const oldMapHud = document.querySelector('.world-map-hud');
+    if (oldMapHud) oldMapHud.remove();
+
+    this.uiContainer = document.createElement('div');
+    this.uiContainer.className = 'world-map-hud';
+    document.getElementById('hud').appendChild(this.uiContainer);
+
+    this.renderUI();
+  }
+
+  renderUI() {
+    if (this.state.destination) {
+      this.renderJourneyUI();
+    } else {
+      this.renderSettlementUI();
+    }
+  }
+
+  renderSettlementUI() {
+    const settlement = this.worldMap.getSettlement(this.state.currentLocation);
+    const connections = this.worldMap.getConnectedSettlements(this.state.currentLocation);
+
+    // Ensure biome is correctly set for background and events
+    if (this.state.backgroundSystem && settlement) {
+      this.state.backgroundSystem.updateBackground(settlement.biome);
+      let biomeState = this.state.getCurrentBiomeState();
+      if (biomeState) {
+        biomeState.currentBiome = settlement.biome;
+      }
+    }
+
+    let html = `
+      <div class="settlement-header">
+        ${settlement.name}
+        <div class="settlement-desc">${settlement.desc}</div>
+      </div>
+      <div class="travel-options">
+        <h4 style="margin: 0; color: var(--color-text-secondary); margin-bottom: 8px;">Available Routes</h4>
+    `;
+
+    connections.forEach(conn => {
+      const destBiome = this.biomes.getBiome(conn.settlement.biome);
+      html += `
+        <button class="route-button" data-dest="${conn.settlement.id}" data-dist="${conn.distance}">
+          <div class="route-dest">${conn.settlement.name}</div>
+          <div class="route-meta">
+            <span>${conn.distance} Days</span>
+            <span style="color: ${destBiome.palette.highlight2}">${destBiome.name}</span>
+          </div>
+        </button>
+      `;
+    });
+
+    html += `
+        <div class="mail-board">
+          <div class="mail-board-title">Post Office (Coming Soon)</div>
+          <button class="job-button">
+            <span>No Deliveries Available</span>
+            <span>0 Coins</span>
+          </button>
+        </div>
+      </div>
+    `;
+    this.uiContainer.innerHTML = html;
+
+    this.uiContainer.querySelectorAll('.route-button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const destId = e.currentTarget.dataset.dest;
+        const distance = parseInt(e.currentTarget.dataset.dist);
+        this.startJourney(destId, distance);
+      });
+    });
+  }
+
+  startJourney(destId, distance) {
+    this.state.destination = destId;
+    this.state.journeyDistance = distance;
+    this.state.journeyProgress = 0;
+    
+    // Switch biome to the route's destination biome
+    const destSettlement = this.worldMap.getSettlement(destId);
+    let biomeState = this.state.getCurrentBiomeState();
+    if (biomeState) {
+      biomeState.currentBiome = destSettlement.biome;
+    }
+    if (this.state.backgroundSystem) {
+      this.state.backgroundSystem.updateBackground(destSettlement.biome);
+    }
+
+    this.renderUI();
+  }
+
+  renderJourneyUI() {
+    const destSettlement = this.worldMap.getSettlement(this.state.destination);
+    const progressPercent = (this.state.journeyProgress / this.state.journeyDistance) * 100;
+
+    this.uiContainer.innerHTML = `
+      <div class="settlement-header">
+        En Route to ${destSettlement.name}
+      </div>
+      <div class="journey-hud">
+        <div class="journey-stats">
+          <span style="color: var(--color-text-secondary)">Distance:</span> 
+          <span>${this.state.journeyProgress} / ${this.state.journeyDistance} days</span>
+        </div>
+        <div class="journey-progress-bar">
+          <div class="journey-progress-fill" style="width: ${progressPercent}%"></div>
+        </div>
+        <button class="advance-journey-btn">Travel Forward</button>
+      </div>
+    `;
+
+    this.uiContainer.querySelector('.advance-journey-btn').addEventListener('click', () => {
+      this.handleTravelStep();
+    });
+  }
+
+  async handleTravelStep() {
+    const currentPlayer = this.state.getCurrentPlayer();
+    const resources = this.state.resourceManager.getPlayerResources(currentPlayer.id);
+    
+    // Consume food or health for traveling
+    if (resources.creatureFood > 0) {
+      this.state.resourceManager.modifyResource(currentPlayer.id, 'creatureFood', -2);
+    } else {
+      this.state.resourceManager.modifyResource(currentPlayer.id, 'creatureHealth', -2);
+    }
+
+    this.state.journeyProgress += 1;
+    
+    // Hide UI during event evaluation
+    this.uiContainer.style.display = 'none';
+    
+    if (window.game.state.gridSystem) {
+      window.game.state.gridSystem.updateGridDisplay();
+    }
+    if (window.game.state.lightingSystem) {
+      window.game.state.lightingSystem.calculateLighting();
+    }
+
+    // 30% chance for a biome event each step of travel
+    if (Math.random() < 0.3) {
+      await this.showBiomeEvent();
+    }
+
+    if (window.game.uiSystem) {
+      window.game.uiSystem.updateUI();
+    }
+
+    this.uiContainer.style.display = 'flex';
+
+    if (this.state.journeyProgress >= this.state.journeyDistance) {
+      this.arriveAtDestination();
+    } else {
+      this.renderUI();
+    }
+  }
+
+  arriveAtDestination() {
+    this.state.currentLocation = this.state.destination;
+    this.state.destination = null;
+    this.state.journeyProgress = 0;
+    this.state.journeyDistance = 0;
+    
+    const settlement = this.worldMap.getSettlement(this.state.currentLocation);
+    if (this.state.notificationSystem) {
+      this.state.notificationSystem.show(`Arrived at ${settlement.name}`, 'success', 4000);
+    }
+    this.renderUI();
 
     // Get current biome state
     const currentPlayer = this.state.getCurrentPlayer();
@@ -92,140 +263,6 @@ export class TravelSystem {
     this.updateUIForCurrentBiome();
   }
 
-  updateUIForCurrentBiome() {
-    const biomeState = this.state.getCurrentBiomeState();
-    if (!biomeState) return;
-
-    const currentBiome = this.biomes.getBiome(biomeState.currentBiome);
-    if (!currentBiome) return;
-
-    // Update default header text
-    this.defaultHeaderText = `Current Biome: ${currentBiome.name}`;
-
-    // Update compass header
-    const headerText = this.compass.querySelector('.compass-header-text');
-    headerText.textContent = this.defaultHeaderText;
-
-    // Update background
-    if (this.state.backgroundSystem) {
-      this.state.backgroundSystem.updateBackground(biomeState.currentBiome);
-    }
-
-    // Get biome options for next moves
-    const leftOption = this.selectRandomBiome(currentBiome.adjacentBiomeChances.left);
-    const rightOption = this.selectRandomBiome(currentBiome.adjacentBiomeChances.right);
-
-    // Update badges and buttons
-    const badges = this.compass.querySelectorAll('.direction-badge');
-    const buttons = this.compass.querySelectorAll('.direction-button');
-    
-    // Left direction
-    const leftBiome = this.biomes.getBiome(leftOption);
-    badges[0].innerHTML = leftBiome.icon;
-    badges[0].className = `direction-badge ${leftOption}`;
-    buttons[0].setAttribute('data-biome', leftOption);
-    
-    // Center direction
-    badges[1].innerHTML = currentBiome.icon;
-    badges[1].className = `direction-badge ${biomeState.currentBiome}`;
-    buttons[1].setAttribute('data-biome', biomeState.currentBiome);
-    
-    // Right direction
-    const rightBiome = this.biomes.getBiome(rightOption);
-    badges[2].innerHTML = rightBiome.icon;
-    badges[2].className = `direction-badge ${rightOption}`;
-    buttons[2].setAttribute('data-biome', rightOption);
-
-    // Update center button state
-    const centerButton = buttons[1];
-    const counter = this.compass.querySelector('.biome-counter');
-    
-    counter.textContent = `${biomeState.distanceTraveled}/${currentBiome.maxSize}`;
-    
-    if (biomeState.distanceTraveled >= currentBiome.maxSize) {
-      centerButton.disabled = true;
-      badges[1].style.filter = 'grayscale(100%)';
-      counter.classList.add('depleted');
-    } else {
-      centerButton.disabled = false;
-      badges[1].style.filter = '';
-      counter.classList.remove('depleted');
-    }
-
-    // Store biome choices for travel handling
-    this.compass.dataset.leftBiome = leftOption;
-    this.compass.dataset.rightBiome = rightOption;
-  }
-
-  selectRandomBiome(chances) {
-    const totalWeight = chances.reduce((sum, chance) => sum + chance.weight, 0);
-    let random = Math.random() * totalWeight;
-    
-    for (const chance of chances) {
-      random -= chance.weight;
-      if (random <= 0) {
-        return chance.biome;
-      }
-    }
-    
-    return chances[0].biome;
-  }
-
-  async handleTravel(direction) {
-    const biomeState = this.state.getCurrentBiomeState();
-    if (!biomeState) return;
-    
-    if (direction === 'center') {
-      if (biomeState.distanceTraveled < this.biomes.getBiome(biomeState.currentBiome).maxSize) {
-        biomeState.distanceTraveled++;
-      }
-    } else {
-      const newBiome = direction === 'left' 
-        ? this.compass.dataset.leftBiome 
-        : this.compass.dataset.rightBiome;
-      
-      biomeState.previousBiome = biomeState.currentBiome;
-      biomeState.currentBiome = newBiome;
-      biomeState.distanceTraveled = 0;
-    }
-
-    // Apply food/health cost before turn change
-    const currentPlayer = this.state.getCurrentPlayer();
-    const resources = this.state.resourceManager.getPlayerResources(currentPlayer.id);
-    
-    if (resources.creatureFood > 0) {
-      this.state.resourceManager.modifyResource(currentPlayer.id, 'creatureFood', -1);
-    } else {
-      this.state.resourceManager.modifyResource(currentPlayer.id, 'creatureHealth', -1);
-    }
-
-    this.endTurn();
-  }
-
-  async endTurn() {
-    const game = window.game;
-    const turnIndicator = document.querySelector('.travel-compass');
-    
-    // Hide compass during event
-    turnIndicator.style.display = 'none';
-    
-    // Update UI for current biome state
-    this.updateUIForCurrentBiome();
-    
-    // Update grid display and lighting
-    game.state.gridSystem.updateGridDisplay();
-    game.state.lightingSystem.calculateLighting();
-
-    // Show event for this journey
-    await this.showBiomeEvent();
-    
-    // Show compass again
-    turnIndicator.style.display = 'flex';
-    
-    // Update UI at the end
-    if (game.uiSystem) {
-      game.uiSystem.updateUI();
-    }
   }
 
   async showBiomeEvent() {

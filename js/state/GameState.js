@@ -16,6 +16,12 @@ export class GameState {
     this.player = null;
     this.mapConfig = null;
     
+    // World map state
+    this.currentLocation = 'haven';
+    this.destination = null;
+    this.journeyProgress = 0;
+    this.journeyDistance = 0;
+    
     // Player base storage
     this.creatureBody = new Set();
     this.externalCells = new Set();
