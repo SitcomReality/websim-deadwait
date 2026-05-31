@@ -1,57 +1,9 @@
-:root {
-  /* Core timing values */
-  --scroll-duration: 240s; 
-  /* Color mappings for each biome's lighting */
-  --cyberpunkSlums-light: rgb(255, 0, 255);    /* Magenta */
-  --wetlandInferno-light: rgb(255, 68, 0);     /* Orange */
-  --radioactiveAshlands-light: rgb(68, 255, 0); /* Green */
-  --moltenIndustrial-light: rgb(255, 255, 0);   /* Yellow */
-  --frozenNecropolis-light: rgb(127, 211, 255); /* Ice blue */
-  --syntheticCoral-light: rgb(255, 0, 102);     /* Pink */
-  --seedVault-light: rgb(170, 0, 255);          /* Purple */
-}
-
-.biome-background {
+#exterior-canvas {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: -1;
-}
-
-.parallax-layer {
-  position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  will-change: transform;
-}
-
-/* Sky layer with repeating biome images */
-.sky {
-  z-index: 1;
-  display: flex;
-  width: 300%;
-  animation: scroll var(--scroll-duration) linear infinite;
-}
-
-.sky .biome-background-image {
-  height: 100%;
-  width: calc(100% / 3);
-  object-fit: cover;
-  opacity: 0.8;
-}
-
-.biome-background-image.hidden {
-  display: none;
-}
-
-/* Foreground layer with silhouettes and light source */
-.foreground {
-  z-index: 2;
-}
-
-@keyframes scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-100%); }
+  pointer-events: none;
+  z-index: 0;
 }

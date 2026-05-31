@@ -1,8 +1,8 @@
 #creature-exterior {
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.8));
+  z-index: 2;
 }
 
-/* Ensure grid canvas is above creature but below windows */
 #grid-canvas {
   z-index: 3;
   mix-blend-mode: normal;
