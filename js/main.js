@@ -61,7 +61,9 @@ class Game {
     this.uiSystem.initializeUI();
     this.resourceSystem.initializeResources();
     this.travelSystem.createCompass();
-    this.backgroundSystem.setupBackgrounds();
+    // BackgroundSystem doesn't expose setupBackgrounds(); set an initial biome instead
+    const initialBiome = this.state.getCurrentBiomeState()?.currentBiome || 'frozenNecropolis';
+    this.backgroundSystem.updateBackground(initialBiome);
     this.creatureRenderer.initialize();
     this.setupEventListeners();
     this.setupCanvasClickHandler();
