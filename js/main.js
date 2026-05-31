@@ -7,6 +7,9 @@ import { GameSetupSystem } from './systems/GameSetupSystem.js';
 import { BiomeEventEffects } from './systems/BiomeEventEffects.js';
 import { NotificationSystem } from './systems/NotificationSystem.js';
 import { CreatureRenderer } from './systems/CreatureRenderer.js';
+import { GridSystem } from './systems/GridSystem.js';
+import { LightingSystem } from './systems/LightingSystem.js';
+import { BackgroundSystem } from './systems/BackgroundSystem.js';
 import { GameState } from './state/GameState.js';
 import { GameSettings } from './state/GameSettings.js';
 import { CreatureBody } from './state/CreatureBody.js';
@@ -22,8 +25,9 @@ class Game {
     this.biomeEvents = new BiomeEvents();
     this.setupSystem = new GameSetupSystem(this.creatureBody);
     this.buildSystem = new BuildSystem(this.state);
-    // Grid/Lighting/Background systems were removed; we leave placeholders null
-    this.gridSystem = null;
+    this.gridSystem = new GridSystem(this.state);
+    this.lightingSystem = new LightingSystem(this.state);
+    this.backgroundSystem = new BackgroundSystem(this.state);
     this.resourceSystem = new ResourceSystem(this.state);
     this.uiSystem = new UISystem(this.state, this.buildSystem);
     this.settingsSystem = new SettingsSystem(this.state);
@@ -35,15 +39,15 @@ class Game {
     // Store reference to notification system in gameState
     this.state.notificationSystem = this.notificationSystem;
     
-    // Provide remaining systems to gameState; pass nulls for removed systems
+    // Provide systems to gameState
     this.state.setGameSystems(
-      null, // gridSystem
-      null, // lightingSystem
-      this.travelSystem, // worldMapSystem (kept as travel/world handling)
+      this.gridSystem,
+      this.lightingSystem,
+      this.travelSystem,
       this.creatureBody,
       this.uiSystem,
       this.resourceSystem,
-      null, // backgroundSystem
+      this.backgroundSystem,
       this.buildSystem,
       this.biomeEventEffects
     );
@@ -53,13 +57,14 @@ class Game {
 
   init() {
     this.setupSystem.initialize();
-    // gridSystem has been removed; skip grid creation here
+    this.gridSystem.createGrid();
     this.uiSystem.initializeUI();
     this.resourceSystem.initializeResources();
     this.travelSystem.createCompass();
-    // backgroundSystem removed; CreatureRenderer provides exterior/interior visuals
+    this.backgroundSystem.setupBackgrounds();
     this.creatureRenderer.initialize();
     this.setupEventListeners();
+    this.setupCanvasClickHandler();
   }
 
   setupEventListeners() {
@@ -69,6 +74,18 @@ class Game {
         this.uiSystem.updateUI();
       }
     });
+  }
+
+  setupCanvasClickHandler() {
+    const canvas = document.getElementById('grid-canvas');
+    if (canvas) {
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        this.gridSystem.handleCellClick(x, y);
+      });
+    }
   }
 }
 
